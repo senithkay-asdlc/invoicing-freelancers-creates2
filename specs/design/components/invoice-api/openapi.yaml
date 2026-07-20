@@ -1,0 +1,568 @@
+openapi: 3.0.3
+info:
+  title: Invoice API
+  version: 0.1.0
+  description: Manages clients, invoices, line items, payments, dashboard summary, PDF export, and the freelancer's business profile.
+servers:
+  - url: /
+
+security:
+  - bearerAuth: []
+
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Liveness check
+      security: []
+      responses:
+        '200':
+          description: service is healthy
+
+  /profile:
+    get:
+      operationId: getProfile
+      summary: Get the signed-in freelancer's business profile
+      responses:
+        '200':
+          description: business profile
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Profile' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    put:
+      operationId: updateProfile
+      summary: Replace the signed-in freelancer's business profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProfileInput' }
+      responses:
+        '200':
+          description: updated business profile
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Profile' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /clients:
+    get:
+      operationId: listClients
+      summary: List the freelancer's clients
+      parameters:
+        - { $ref: '#/components/parameters/Limit' }
+        - { $ref: '#/components/parameters/Offset' }
+        - name: query
+          in: query
+          schema: { type: string }
+          description: search by client name
+      responses:
+        '200':
+          description: paginated clients
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ClientList' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      operationId: createClient
+      summary: Create a client
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ClientInput' }
+      responses:
+        '201':
+          description: client created
+          headers:
+            Location: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Client' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /clients/{clientId}:
+    parameters:
+      - { $ref: '#/components/parameters/ClientId' }
+    get:
+      operationId: getClient
+      summary: Get a client
+      responses:
+        '200':
+          description: the client
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Client' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      operationId: updateClient
+      summary: Replace a client
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ClientInput' }
+      responses:
+        '200':
+          description: updated client
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Client' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      operationId: deleteClient
+      summary: Delete a client (rejected if invoices reference it)
+      responses:
+        '204': { description: client deleted }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /invoices:
+    get:
+      operationId: listInvoices
+      summary: List invoices, filterable by client and status
+      parameters:
+        - { $ref: '#/components/parameters/Limit' }
+        - { $ref: '#/components/parameters/Offset' }
+        - name: clientId
+          in: query
+          schema: { type: string }
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/InvoiceStatus' }
+        - name: query
+          in: query
+          schema: { type: string }
+          description: search by invoice number or client name
+      responses:
+        '200':
+          description: paginated invoices
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/InvoiceList' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      operationId: createInvoice
+      summary: Create a draft invoice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/InvoiceInput' }
+      responses:
+        '201':
+          description: invoice created
+          headers:
+            Location: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Invoice' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /invoices/{invoiceId}:
+    parameters:
+      - { $ref: '#/components/parameters/InvoiceId' }
+    get:
+      operationId: getInvoice
+      summary: Get an invoice with its line items
+      responses:
+        '200':
+          description: the invoice
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Invoice' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      operationId: updateInvoice
+      summary: Replace a draft invoice's details and line items
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/InvoiceInput' }
+      responses:
+        '200':
+          description: updated invoice
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Invoice' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    delete:
+      operationId: deleteInvoice
+      summary: Delete a draft invoice
+      responses:
+        '204': { description: invoice deleted }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /invoices/{invoiceId}/send:
+    parameters:
+      - { $ref: '#/components/parameters/InvoiceId' }
+    post:
+      operationId: sendInvoice
+      summary: Mark a draft invoice as sent, locking its financial fields
+      responses:
+        '200':
+          description: invoice marked sent
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Invoice' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /invoices/{invoiceId}/void:
+    parameters:
+      - { $ref: '#/components/parameters/InvoiceId' }
+    post:
+      operationId: voidInvoice
+      summary: Void a sent invoice
+      responses:
+        '200':
+          description: invoice voided
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Invoice' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /invoices/{invoiceId}/duplicate:
+    parameters:
+      - { $ref: '#/components/parameters/InvoiceId' }
+    post:
+      operationId: duplicateInvoice
+      summary: Duplicate an existing invoice as a new draft
+      responses:
+        '201':
+          description: duplicated invoice
+          headers:
+            Location: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Invoice' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /invoices/{invoiceId}/pdf:
+    parameters:
+      - { $ref: '#/components/parameters/InvoiceId' }
+    get:
+      operationId: getInvoicePdf
+      summary: Export the invoice as a PDF document
+      responses:
+        '200':
+          description: rendered invoice PDF
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /invoices/{invoiceId}/payments:
+    parameters:
+      - { $ref: '#/components/parameters/InvoiceId' }
+    get:
+      operationId: listPayments
+      summary: List payments recorded against an invoice
+      parameters:
+        - { $ref: '#/components/parameters/Limit' }
+        - { $ref: '#/components/parameters/Offset' }
+      responses:
+        '200':
+          description: paginated payments
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaymentList' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      operationId: recordPayment
+      summary: Record a payment against an invoice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PaymentInput' }
+      responses:
+        '201':
+          description: payment recorded
+          headers:
+            Location: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Payment' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /invoices/{invoiceId}/payments/{paymentId}:
+    parameters:
+      - { $ref: '#/components/parameters/InvoiceId' }
+      - name: paymentId
+        in: path
+        required: true
+        schema: { type: string }
+    put:
+      operationId: updatePayment
+      summary: Edit a recorded payment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PaymentInput' }
+      responses:
+        '200':
+          description: updated payment
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Payment' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      operationId: deletePayment
+      summary: Delete a recorded payment
+      responses:
+        '204': { description: payment deleted }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      summary: Get outstanding balance, total paid, and overdue count
+      responses:
+        '200':
+          description: dashboard summary
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DashboardSummary' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+
+  parameters:
+    Limit:
+      name: limit
+      in: query
+      schema: { type: integer, default: 20, maximum: 100 }
+    Offset:
+      name: offset
+      in: query
+      schema: { type: integer, default: 0 }
+    ClientId:
+      name: clientId
+      in: path
+      required: true
+      schema: { type: string }
+    InvoiceId:
+      name: invoiceId
+      in: path
+      required: true
+      schema: { type: string }
+
+  responses:
+    BadRequest:
+      description: validation error
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Unauthorized:
+      description: missing or invalid credential
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NotFound:
+      description: resource does not exist
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Conflict:
+      description: business rule violation
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+
+  schemas:
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: integer, description: HTTP or application error code }
+        message: { type: string, description: short human-readable label }
+        description: { type: string, description: detailed explanation }
+        moreInfo: { type: string, description: URI to documentation }
+
+    Profile:
+      type: object
+      properties:
+        businessName: { type: string }
+        address: { type: string }
+        email: { type: string, format: email }
+        phone: { type: string }
+        logoUrl: { type: string }
+        defaultCurrency: { type: string, default: USD }
+        defaultTaxRate: { type: number, format: float }
+
+    ProfileInput:
+      type: object
+      required: [businessName, email]
+      properties:
+        businessName: { type: string }
+        address: { type: string }
+        email: { type: string, format: email }
+        phone: { type: string }
+        logoUrl: { type: string }
+        defaultCurrency: { type: string }
+        defaultTaxRate: { type: number, format: float }
+
+    Client:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        email: { type: string, format: email }
+        billingAddress: { type: string }
+        phone: { type: string }
+        createdAt: { type: string, format: date-time }
+
+    ClientInput:
+      type: object
+      required: [name, email, billingAddress]
+      properties:
+        name: { type: string }
+        email: { type: string, format: email }
+        billingAddress: { type: string }
+        phone: { type: string }
+
+    ClientList:
+      type: object
+      required: [count, data]
+      properties:
+        count: { type: integer }
+        next: { type: string, nullable: true }
+        previous: { type: string, nullable: true }
+        data:
+          type: array
+          items: { $ref: '#/components/schemas/Client' }
+
+    InvoiceStatus:
+      type: string
+      enum: [draft, sent, partially_paid, paid, overdue, void]
+
+    LineItem:
+      type: object
+      properties:
+        id: { type: string }
+        description: { type: string }
+        quantity: { type: number, format: float }
+        unitPrice: { type: number, format: float }
+        lineTotal: { type: number, format: float }
+
+    LineItemInput:
+      type: object
+      required: [description, quantity, unitPrice]
+      properties:
+        description: { type: string }
+        quantity: { type: number, format: float }
+        unitPrice: { type: number, format: float }
+
+    Invoice:
+      type: object
+      properties:
+        id: { type: string }
+        clientId: { type: string }
+        invoiceNumber: { type: string }
+        status: { $ref: '#/components/schemas/InvoiceStatus' }
+        issueDate: { type: string, format: date }
+        dueDate: { type: string, format: date }
+        taxRate: { type: number, format: float }
+        notes: { type: string }
+        lineItems:
+          type: array
+          items: { $ref: '#/components/schemas/LineItem' }
+        subtotal: { type: number, format: float }
+        taxAmount: { type: number, format: float }
+        total: { type: number, format: float }
+        amountPaid: { type: number, format: float }
+        balanceDue: { type: number, format: float }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    InvoiceInput:
+      type: object
+      required: [clientId, issueDate, dueDate, lineItems]
+      properties:
+        clientId: { type: string }
+        invoiceNumber: { type: string }
+        issueDate: { type: string, format: date }
+        dueDate: { type: string, format: date }
+        taxRate: { type: number, format: float }
+        notes: { type: string }
+        lineItems:
+          type: array
+          items: { $ref: '#/components/schemas/LineItemInput' }
+
+    InvoiceList:
+      type: object
+      required: [count, data]
+      properties:
+        count: { type: integer }
+        next: { type: string, nullable: true }
+        previous: { type: string, nullable: true }
+        data:
+          type: array
+          items: { $ref: '#/components/schemas/Invoice' }
+
+    Payment:
+      type: object
+      properties:
+        id: { type: string }
+        invoiceId: { type: string }
+        amount: { type: number, format: float }
+        paidOn: { type: string, format: date }
+        method: { type: string, enum: [bank_transfer, cash, check, other] }
+        notes: { type: string }
+
+    PaymentInput:
+      type: object
+      required: [amount, paidOn, method]
+      properties:
+        amount: { type: number, format: float }
+        paidOn: { type: string, format: date }
+        method: { type: string, enum: [bank_transfer, cash, check, other] }
+        notes: { type: string }
+
+    PaymentList:
+      type: object
+      required: [count, data]
+      properties:
+        count: { type: integer }
+        next: { type: string, nullable: true }
+        previous: { type: string, nullable: true }
+        data:
+          type: array
+          items: { $ref: '#/components/schemas/Payment' }
+
+    DashboardSummary:
+      type: object
+      properties:
+        outstandingBalance: { type: number, format: float }
+        totalPaid: { type: number, format: float }
+        overdueCount: { type: integer }

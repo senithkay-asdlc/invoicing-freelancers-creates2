@@ -1,0 +1,26 @@
+{
+  "name": "invoice-webapp",
+  "type": "web-application",
+  "version": "0.1.0",
+  "language": "TypeScript",
+  "buildpack": "docker",
+  "appPath": "invoice-webapp",
+  "entrypoint": "deployment/web-application",
+  "exposure": "internet",
+  "dependencies": [
+    {
+      "kind": "component",
+      "name": "invoice-api",
+      "description": "Backend API for clients, invoices, line items, payments, dashboard summary, PDF export, and business profile."
+    },
+    {
+      "kind": "platform-resource",
+      "name": "user-auth",
+      "resourceType": "thunder-app",
+      "parameters": { "scopes": "openid profile email" },
+      "description": "Thunder OIDC application used for freelancer sign-in/sign-out via Authorization Code + PKCE."
+    }
+  ],
+  "description": "The freelancer-facing single-page application: sign-in, client management, invoice creation and editing (line items, drafts, sending, duplication), payment recording, a dashboard of outstanding/paid/overdue amounts, PDF export/download, and business profile settings. Pure presentation layer — all calculation, persistence, and PDF rendering happen in invoice-api.",
+  "skillsApplied": ["excalidraw-wireframes", "react-webapp", "thunder-authentication", "api-management"]
+}

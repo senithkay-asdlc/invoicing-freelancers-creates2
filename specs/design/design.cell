@@ -1,0 +1,12 @@
+title Freelancer Invoicing Tool
+
+component invoice-webapp as "Invoicing Webapp" web-application
+component invoice-api as "Invoicing API" service
+
+east user-auth as "Thunder Auth" identity-server
+
+north -> invoice-webapp
+
+invoice-webapp -> invoice-api
+invoice-webapp -> user-auth
+invoice-api -> user-auth

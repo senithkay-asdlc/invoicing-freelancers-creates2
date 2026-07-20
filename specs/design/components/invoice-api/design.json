@@ -1,0 +1,21 @@
+{
+  "name": "invoice-api",
+  "type": "service",
+  "version": "0.1.0",
+  "language": "Go",
+  "buildpack": "docker",
+  "appPath": "invoice-api",
+  "entrypoint": "deployment/service",
+  "exposure": "internet",
+  "dependencies": [
+    {
+      "kind": "platform-resource",
+      "name": "user-auth",
+      "resourceType": "thunder-app",
+      "parameters": { "scopes": "openid profile email" },
+      "description": "Thunder OIDC application; the gateway validates the caller's JWT and injects X-User-Id/X-User-Groups on every request to this service."
+    }
+  ],
+  "description": "The single backend API for the invoicing tool. Owns freelancer business profiles, clients, invoices (with line items), and payments in its own embedded SQLite database. Computes invoice subtotal/tax/total, aggregates payments into amountPaid/balanceDue, derives payment status (draft/sent/partially_paid/paid/overdue/void), and renders invoices as PDF documents on demand. Every row is scoped to the owning freelancer via the gateway-injected X-User-Id; it does not implement its own login/token endpoints. It does not talk to Thunder directly — the platform gateway handles JWT validation.",
+  "skillsApplied": ["openapi-conventions", "go", "api-management", "thunder-authentication"]
+}
