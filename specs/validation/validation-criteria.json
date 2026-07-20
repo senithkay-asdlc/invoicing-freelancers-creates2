@@ -1,0 +1,243 @@
+{
+  "requirements": [
+    {
+      "id": "REQ-001",
+      "statement": "The system shall allow a freelancer to sign up and log in securely, and log out.",
+      "criteria": [
+        { "id": "AC-001-a", "must": "A new freelancer can sign up for an account", "method": "e2e" },
+        { "id": "AC-001-b", "must": "A registered freelancer can log in", "method": "e2e" },
+        { "id": "AC-001-c", "must": "A signed-in freelancer can log out", "method": "e2e" }
+      ]
+    },
+    {
+      "id": "REQ-002",
+      "statement": "The system shall ensure each freelancer can only see and manage their own clients, invoices, and payments.",
+      "criteria": [
+        { "id": "AC-002-a", "must": "A freelancer's client list never includes another freelancer's clients", "method": "e2e" },
+        { "id": "AC-002-b", "must": "A freelancer's invoice list never includes another freelancer's invoices", "method": "e2e" },
+        { "id": "AC-002-c", "must": "A freelancer cannot view or modify another freelancer's payment records", "method": "e2e" }
+      ]
+    },
+    {
+      "id": "REQ-003",
+      "statement": "The system shall allow a freelancer to create a client record with name, email, billing address, and optional phone number.",
+      "criteria": [
+        { "id": "AC-003-a", "must": "A client can be created with name, email, and billing address", "method": "e2e" },
+        { "id": "AC-003-b", "must": "A client can be created without a phone number", "method": "e2e" }
+      ]
+    },
+    {
+      "id": "REQ-004",
+      "statement": "The system shall allow a freelancer to view a list of all their clients.",
+      "criteria": [
+        { "id": "AC-004-a", "must": "The client list view shows every client belonging to the freelancer", "method": "e2e" }
+      ]
+    },
+    {
+      "id": "REQ-005",
+      "statement": "The system shall allow a freelancer to view, edit, and delete an individual client's details.",
+      "criteria": [
+        { "id": "AC-005-a", "must": "A freelancer can view a single client's full details", "method": "e2e" },
+        { "id": "AC-005-b", "must": "A freelancer can edit a client's details and see the changes saved", "method": "e2e" },
+        { "id": "AC-005-c", "must": "A freelancer can delete a client with no associated invoices", "method": "e2e" }
+      ]
+    },
+    {
+      "id": "REQ-006",
+      "statement": "The system shall prevent deletion of a client with associated invoices, or warn the freelancer before deleting such a client.",
+      "criteria": [
+        { "id": "AC-006-a", "must": "Deleting a client that has associated invoices either is blocked or prompts a warning before deletion", "method": "e2e" }
+      ]
+    },
+    {
+      "id": "REQ-007",
+      "statement": "The system shall allow a freelancer to create a new invoice associated with one client.",
+      "criteria": [
+        { "id": "AC-007-a", "must": "A new invoice can be created and is associated with exactly one selected client", "method": "e2e" }
+      ]
+    },
+    {
+      "id": "REQ-008",
+      "statement": "An invoice shall support multiple line items, each with a description, quantity, unit price, and computed line total.",
+      "criteria": [
+        { "id": "AC-008-a", "must": "An invoice can contain more than one line item", "method": "e2e" },
+        { "id": "AC-008-b", "must": "Each line item's total equals its quantity multiplied by its unit price", "method": "e2e" }
+      ]
+    },
+    {
+      "id": "REQ-009",
+      "statement": "The system shall automatically calculate the invoice subtotal, tax, and total amount due based on line items.",
+      "criteria": [
+        { "id": "AC-009-a", "must": "The invoice subtotal equals the sum of all line item totals", "method": "e2e" },
+        { "id": "AC-009-b", "must": "The invoice total equals the subtotal plus the calculated tax amount", "method": "e2e" }
+      ]
+    },
+    {
+      "id": "REQ-010",
+      "statement": "The system shall allow a freelancer to set an invoice number (auto-generated sequential default), issue date, and due date.",
+      "criteria": [
+        { "id": "AC-010-a", "must": "A new invoice is assigned a sequential invoice number by default", "method": "e2e" },
+        { "id": "AC-010-b", "must": "A freelancer can override the default invoice number", "method": "e2e" },
+        { "id": "AC-010-c", "must": "A freelancer can set the invoice's issue date and due date", "method": "e2e" }
+      ]
+    },
+    {
+      "id": "REQ-011",
+      "statement": "The system shall allow a freelancer to add notes/terms to an invoice.",
+      "criteria": [
+        { "id": "AC-011-a", "must": "Notes or payment terms entered on an invoice are saved and displayed with it", "method": "e2e" }
+      ]
+    },
+    {
+      "id": "REQ-012",
+      "statement": "The system shall allow a freelancer to save an invoice as a draft before finalizing/sending it.",
+      "criteria": [
+        { "id": "AC-012-a", "must": "An invoice can be saved with draft status without being sent", "method": "e2e" }
+      ]
+    },
+    {
+      "id": "REQ-013",
+      "statement": "The system shall allow a freelancer to edit an invoice while it is in draft status.",
+      "criteria": [
+        { "id": "AC-013-a", "must": "A draft invoice's line items and details can be edited and saved", "method": "e2e" }
+      ]
+    },
+    {
+      "id": "REQ-014",
+      "statement": "The system shall allow a freelancer to mark a draft invoice as sent, after which core financial details become read-only.",
+      "criteria": [
+        { "id": "AC-014-a", "must": "A draft invoice can be marked as sent", "method": "e2e" },
+        { "id": "AC-014-b", "must": "After being marked sent, an invoice's line items and totals can no longer be edited", "method": "e2e" }
+      ]
+    },
+    {
+      "id": "REQ-015",
+      "statement": "The system shall allow a freelancer to duplicate an existing invoice to quickly create a similar one.",
+      "criteria": [
+        { "id": "AC-015-a", "must": "Duplicating an invoice creates a new invoice with the same line items", "method": "e2e" }
+      ]
+    },
+    {
+      "id": "REQ-016",
+      "statement": "The system shall allow a freelancer to delete a draft invoice; sent invoices may instead be voided/cancelled.",
+      "criteria": [
+        { "id": "AC-016-a", "must": "A draft invoice can be deleted", "method": "e2e" },
+        { "id": "AC-016-b", "must": "A sent invoice can be voided/cancelled instead of deleted", "method": "e2e" }
+      ]
+    },
+    {
+      "id": "REQ-017",
+      "statement": "The system shall allow a freelancer to record a payment against an invoice, including amount, date received, and payment method.",
+      "criteria": [
+        { "id": "AC-017-a", "must": "A payment can be recorded against an invoice with an amount, a date received, and a payment method", "method": "e2e" }
+      ]
+    },
+    {
+      "id": "REQ-018",
+      "statement": "The system shall support partial payments, tracking cumulative amount paid versus total amount due.",
+      "criteria": [
+        { "id": "AC-018-a", "must": "Recording a payment less than the invoice total updates the cumulative amount paid without marking the invoice fully paid", "method": "e2e" },
+        { "id": "AC-018-b", "must": "The outstanding balance equals the invoice total minus the cumulative amount paid", "method": "e2e" }
+      ]
+    },
+    {
+      "id": "REQ-019",
+      "statement": "The system shall automatically compute and display an invoice's payment status: Draft, Sent/Unpaid, Partially Paid, Paid, or Overdue.",
+      "criteria": [
+        { "id": "AC-019-a", "must": "An invoice with no payments after being sent shows an unpaid status", "method": "e2e" },
+        { "id": "AC-019-b", "must": "An invoice with a partial payment shows a partially paid status", "method": "e2e" },
+        { "id": "AC-019-c", "must": "An invoice fully paid shows a paid status", "method": "e2e" }
+      ]
+    },
+    {
+      "id": "REQ-020",
+      "statement": "The system shall automatically flag an invoice as Overdue when its due date has passed and the outstanding balance is greater than zero.",
+      "criteria": [
+        { "id": "AC-020-a", "must": "An invoice past its due date with a positive outstanding balance is flagged overdue", "method": "e2e" },
+        { "id": "AC-020-b", "must": "An invoice past its due date but fully paid is not flagged overdue", "method": "e2e" }
+      ]
+    },
+    {
+      "id": "REQ-021",
+      "statement": "The system shall allow a freelancer to view a history of all payments recorded against a specific invoice.",
+      "criteria": [
+        { "id": "AC-021-a", "must": "The invoice detail view lists every payment recorded against that invoice", "method": "e2e" }
+      ]
+    },
+    {
+      "id": "REQ-022",
+      "statement": "The system shall allow a freelancer to edit or delete a mistakenly recorded payment.",
+      "criteria": [
+        { "id": "AC-022-a", "must": "A recorded payment's details can be edited", "method": "e2e" },
+        { "id": "AC-022-b", "must": "A recorded payment can be deleted, and the invoice's balance recalculates accordingly", "method": "e2e" }
+      ]
+    },
+    {
+      "id": "REQ-023",
+      "statement": "The system shall provide a dashboard summarizing total outstanding balance, total paid, and count of overdue invoices.",
+      "criteria": [
+        { "id": "AC-023-a", "must": "The dashboard shows the total outstanding balance across all invoices", "method": "e2e" },
+        { "id": "AC-023-b", "must": "The dashboard shows a total paid figure", "method": "e2e" },
+        { "id": "AC-023-c", "must": "The dashboard shows a count of overdue invoices", "method": "e2e" }
+      ]
+    },
+    {
+      "id": "REQ-024",
+      "statement": "The system shall allow a freelancer to view a list of all invoices, filterable by client and by status.",
+      "criteria": [
+        { "id": "AC-024-a", "must": "The invoice list can be filtered by a selected client", "method": "e2e" },
+        { "id": "AC-024-b", "must": "The invoice list can be filtered by status (draft, sent, partially paid, paid, overdue)", "method": "e2e" }
+      ]
+    },
+    {
+      "id": "REQ-025",
+      "statement": "The system shall allow a freelancer to search invoices by invoice number or client name.",
+      "criteria": [
+        { "id": "AC-025-a", "must": "Searching by invoice number returns the matching invoice", "method": "e2e" },
+        { "id": "AC-025-b", "must": "Searching by client name returns invoices for that client", "method": "e2e" }
+      ]
+    },
+    {
+      "id": "REQ-026",
+      "statement": "The system shall allow a freelancer to export any invoice as a PDF document and download it.",
+      "criteria": [
+        { "id": "AC-026-a", "must": "An invoice can be exported as a PDF document", "method": "e2e" },
+        { "id": "AC-026-b", "must": "The generated PDF file can be downloaded to the freelancer's device", "method": "e2e" }
+      ]
+    },
+    {
+      "id": "REQ-027",
+      "statement": "The exported PDF shall include the freelancer's business details, the client's billing details, invoice number, dates, line items, subtotal, tax, total due, notes, and current payment status.",
+      "criteria": [
+        { "id": "AC-027-a", "must": "The exported PDF includes the freelancer's business name and contact details", "method": "scenario" },
+        { "id": "AC-027-b", "must": "The exported PDF includes the client's billing details", "method": "scenario" },
+        { "id": "AC-027-c", "must": "The exported PDF includes the invoice number, issue date, and due date", "method": "scenario" },
+        { "id": "AC-027-d", "must": "The exported PDF lists every line item with its description, quantity, unit price, and line total", "method": "scenario" },
+        { "id": "AC-027-e", "must": "The exported PDF shows the subtotal, tax, and total amount due", "method": "scenario" },
+        { "id": "AC-027-f", "must": "The exported PDF shows the invoice's current payment status", "method": "scenario" }
+      ]
+    },
+    {
+      "id": "REQ-028",
+      "statement": "The system shall allow a freelancer to configure their business profile (name, address, email, phone, logo, default currency, default tax rate) used to populate new invoices and PDFs.",
+      "criteria": [
+        { "id": "AC-028-a", "must": "A freelancer can set and save their business profile fields", "method": "e2e" },
+        { "id": "AC-028-b", "must": "A newly created invoice is pre-populated with the freelancer's default currency and tax rate", "method": "e2e" }
+      ]
+    },
+    {
+      "id": "REQ-029",
+      "statement": "Financial calculations shall be accurate to two decimal places and consistent across the UI, stored data, and exported PDF.",
+      "criteria": [
+        { "id": "AC-029-a", "must": "Invoice totals shown in the UI, the stored invoice data, and the exported PDF match to two decimal places", "method": "scenario" }
+      ]
+    },
+    {
+      "id": "REQ-030",
+      "statement": "The interface shall be usable by non-technical freelancers, with clear labeling of invoice statuses and totals.",
+      "criteria": [
+        { "id": "AC-030-a", "must": "Invoice statuses and totals are clearly labeled and understandable without accounting expertise", "method": "scenario" }
+      ]
+    }
+  ]
+}
